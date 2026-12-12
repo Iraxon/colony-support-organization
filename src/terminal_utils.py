@@ -1,10 +1,15 @@
 from collections.abc import Callable, Iterable
+from dataclasses import dataclass
 from shutil import get_terminal_size
 from time import sleep
+from typing import NamedTuple
+
+LINE_DELAY = 0.01
 
 
 def clear_terminal() -> None:
-    print("\n".join(["" for _ in range(get_terminal_size()[1])]))
+    terminal_height = get_terminal_size()[1]
+    print("\n".join(["" for _ in range(terminal_height)]))
 
 
 def press_enter_to_continue() -> None:
@@ -35,6 +40,29 @@ def yes_no_input(prompt: str, user_input_prefix: str = "> ") -> bool:
     )
 
 
+type Choices[T] = tuple[ChoiceItem[T], ...]
+
+
+class ChoiceItem[T](NamedTuple):
+    key_index: str
+    name: str
+    item: T
+
+
+@dataclass(frozen=True)
+class ChoiceList[T]:
+    choices: list[ChoiceItem[T]]
+
+    def as_dict(self) -> dict[str, tuple[str, T]]:
+        return {key: (name, item) for key, name, item in self.choices}
+
+
+def list_choice_input[T](choices: dict[str, T]) -> T:
+    keys = choices.keys()
+    user_choice = validated_input("CHOOSE A LIST ITEM", lambda k: k in keys)
+    return choices[user_choice]
+
+
 def print_loading_ellipsis() -> None:
     sleep(1)
     print_line_sequence(LOADING_ELLIPSIS)
@@ -61,12 +89,12 @@ def print_line_sequence(
         else:
             sleep_and_print_line(line)
     if trailing_sleep:
-        sleep(1)
+        sleep(LINE_DELAY)
 
 
 def sleep_and_print_line(line: str) -> None:
     if not line.isspace():
-        sleep(1)
+        sleep(LINE_DELAY)
     print(line)
 
 
