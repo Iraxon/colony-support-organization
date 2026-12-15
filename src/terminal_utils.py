@@ -79,15 +79,22 @@ def print_line_sequence(
     added for blank lines.
 
     The sequence may also contain tuples of lines, which will be printed together without a delay.
+
+    If the sequence is empty, this function does nothing
     """
     i = iter(line_sequence)
-    print(next(i))
+
+    first = True
+
     for line in i:
         if not isinstance(line, str):
             for sub_line in line:
                 print(sub_line)
+        elif first:
+            print(line)
         else:
             sleep_and_print_line(line)
+        first = False
     if trailing_sleep:
         sleep(LINE_DELAY)
 
