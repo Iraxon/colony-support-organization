@@ -1,6 +1,6 @@
 from time import sleep
 
-from game_state import GameState, show_cmds, show_inbox
+from game_state import GameState, cmds, show_cmds, show_inbox
 from terminal_utils import (
     LOADING_ELLIPSIS,
     clear_terminal,
@@ -67,12 +67,14 @@ def cmd_loop(game_state: GameState) -> None:
         user_cmd = input("> ").lower().split()
         output = None
         for cmd in game_state.unlocked_cmds:
-            output = cmd(user_cmd, game_state)
+            output = cmds[cmd].function(user_cmd, game_state)
             if output is not None:
                 break
         if output is None:
-            print(f"INVALID COMMAND '{user_cmd}'")
+            print(f'INVALID COMMAND "{" ".join(user_cmd)}"')
         else:
+            new_state = output.new_state
+            game_state = new_state if new_state is not None else game_state
             print_line_sequence(output.result.splitlines())
 
 
